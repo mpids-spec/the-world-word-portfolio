@@ -1,0 +1,555 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html {
+  background: #f6f1e6;
+}
+
+body {
+  background: #f6f1e6;
+  color: #161512;
+}
+
+::selection {
+  background: #ffd60a;
+  color: #161512;
+}
+
+/* Yellow highlighter stroke behind text. */
+.marker {
+  background-image: linear-gradient(
+    100deg,
+    transparent 0.2em,
+    #ffd60a 0.3em,
+    #ffd60a calc(100% - 0.3em),
+    transparent calc(100% - 0.2em)
+  );
+  background-size: 100% 0.55em;
+  background-position: 0 88%;
+  background-repeat: no-repeat;
+  padding: 0 0.12em;
+}
+
+/* Faint ruled lines like a manuscript sheet (phones too: text sits on a 32px line grid). */
+.ruled {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 31px,
+    #efe8d8 31px,
+    #efe8d8 32px
+  );
+  /* Start below the 24px top padding so rules line up with the line numbers. */
+  background-position: 0 24px;
+}
+
+/* A word shown large never wraps or breaks; FitWord shrinks it to fit instead. */
+.fit-word {
+  white-space: nowrap;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
+/* The word fills the card width: size from container width and estimated width (lib/word-width.ts). */
+.word-fit {
+  container-type: inline-size;
+}
+.word-fit > .word {
+  /* Inter Tight Black averages ~0.56em per letter at -0.04em tracking. */
+  font-size: min(calc(100cqw / (var(--len) * 0.57)), 16rem);
+  line-height: 1;
+  /* Room for descenders (y, g, p, j, q) so they never touch the signature line. */
+  margin-bottom: 0.25em;
+  letter-spacing: -0.04em;
+}
+
+/* Crown on the word that is on top: drops in, then rests at a tilt. */
+.crown {
+  transform-origin: 50% 100%;
+  animation: tww-crown-drop 0.7s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+@keyframes tww-crown-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-40%) rotate(-10deg);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) rotate(0);
+  }
+}
+
+/* Thumbs-up bounce when a word gets liked. */
+.like-pop {
+  animation: tww-like-pop 0.45s cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+@keyframes tww-like-pop {
+  0% {
+    transform: scale(0.7) rotate(-12deg);
+  }
+  60% {
+    transform: scale(1.18) rotate(6deg);
+  }
+  100% {
+    transform: scale(1) rotate(0);
+  }
+}
+
+/* Blinking insertion caret after the "yours" placeholder. */
+.caret-blink {
+  color: #ffd60a;
+  margin-left: 0.02em;
+  animation: tww-blink 1s step-end infinite;
+}
+@keyframes tww-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* "Online now" dot: a soft radar ping. */
+.online-ping {
+  animation: tww-ping 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+@keyframes tww-ping {
+  75%,
+  100% {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+}
+
+/* Long-form text on the legal pages. */
+.legal {
+  line-height: 1.7;
+  color: #161512;
+}
+.legal h2 {
+  margin-top: 2.25rem;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+.legal h3 {
+  margin-top: 1.5rem;
+  font-weight: 700;
+}
+.legal p,
+.legal ul,
+.legal ol {
+  margin-top: 0.75rem;
+}
+.legal ul {
+  list-style: disc;
+  padding-left: 1.25rem;
+}
+.legal ol {
+  list-style: decimal;
+  padding-left: 1.25rem;
+}
+.legal li + li {
+  margin-top: 0.35rem;
+}
+.legal a {
+  text-decoration: underline;
+  text-decoration-color: #ffd60a;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 4px;
+}
+.legal strong {
+  font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-ticker,
+  .caret-blink,
+  .crown,
+  .like-pop,
+  .online-ping {
+    animation: none;
+  }
+}
+
+dialog::backdrop {
+  background: rgb(22 21 18 / 0.55);
+}
+
+/* ---------------------------------------------------------------------------
+   OBS overlay (/overlay and the previews on /streamers).
+   Fixed pixel sizes per ?size= (s 600, m 800, l 1000 px wide sources on a
+   1080p canvas); long words shrink to fit (components/Overlay.tsx).
+   --------------------------------------------------------------------------- */
+html.ov-doc,
+html.ov-doc body {
+  background: transparent;
+}
+.ov-page {
+  min-height: 100vh;
+}
+.ov-root {
+  /* word, domain, "Next word" label, issue number, price */
+  --w: 56px;
+  --d: 18px;
+  --l: 14px;
+  --n: 20px;
+  --p: 32px;
+  width: 100%;
+  padding: calc(var(--w) * 0.5) calc(var(--w) * 0.3) calc(var(--w) * 0.25);
+}
+.ov-size-s {
+  --w: 40px;
+  --d: 14px;
+  --l: 11px;
+  --n: 15px;
+  --p: 24px;
+}
+.ov-size-l {
+  --w: 72px;
+  --d: 22px;
+  --l: 17px;
+  --n: 25px;
+  --p: 40px;
+}
+.ov-pill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.36em;
+  padding: 0.28em 0.6em 0.3em 0.36em;
+  border-radius: 0.9em;
+  font-size: var(--w);
+  line-height: 1;
+  white-space: nowrap;
+}
+.ov-light .ov-pill {
+  background: #fffcf5;
+  color: #161512;
+  border: 0.07em solid #161512;
+  box-shadow: 0 0.09em 0 #161512;
+}
+.ov-dark .ov-pill {
+  background: #161512;
+  color: #ffffff;
+  border: 0.07em solid rgba(255, 255, 255, 0.22);
+  box-shadow: 0 0.09em 0 rgba(0, 0, 0, 0.55);
+}
+.ov-num {
+  flex-shrink: 0;
+  padding: 0.3em 0.5em;
+  border-radius: 0.5em;
+  background: #ffd60a;
+  color: #161512;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: var(--n);
+  font-weight: 700;
+}
+.ov-main {
+  display: flex;
+  flex-direction: column;
+}
+.ov-word-row {
+  display: flex;
+  align-items: baseline;
+}
+.ov-caret {
+  flex-shrink: 0;
+  width: 0.4em;
+  height: 0.44em;
+  margin-left: 0.06em;
+}
+.ov-stack {
+  display: grid;
+}
+.ov-stack > * {
+  grid-area: 1 / 1;
+}
+.ov-word {
+  position: relative;
+  justify-self: start;
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-size: 1em;
+  font-weight: 900;
+  letter-spacing: -0.035em;
+  line-height: 1.05;
+}
+.ov-word-empty {
+  font-weight: 600;
+  font-style: italic;
+  opacity: 0.6;
+}
+.ov-strike {
+  position: absolute;
+  left: -0.04em;
+  right: -0.04em;
+  top: 52%;
+  height: 0.14em;
+  border-radius: 0.07em;
+  background: #ffd60a;
+  box-shadow: 0 0 0 0.025em #161512;
+  transform-origin: left center;
+  animation: ov-strike 0.5s cubic-bezier(0.6, 0, 0.3, 1) both;
+}
+.ov-out .ov-strike {
+  animation: none;
+}
+.ov-out {
+  animation: ov-out 0.55s cubic-bezier(0.5, 0, 0.75, 0) both;
+}
+.ov-in {
+  animation: ov-in 0.55s cubic-bezier(0.2, 1.25, 0.4, 1) both;
+}
+/* The address is the most important text after the word: full contrast. */
+.ov-domain {
+  margin-top: 0.12em;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: var(--d);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+.ov-price {
+  display: flex;
+  flex-shrink: 0;
+  flex-direction: column;
+  gap: 0.1em;
+  margin-left: 0.06em;
+  padding-left: 0.4em;
+  border-left: 0.04em solid rgba(127, 127, 127, 0.4);
+}
+.ov-price-label {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: var(--l);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  opacity: 0.75;
+}
+.ov-price-value {
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-size: var(--p);
+  font-weight: 900;
+  letter-spacing: -0.02em;
+}
+.ov-pop {
+  position: absolute;
+  top: -0.42em;
+  right: -0.3em;
+  padding: 0.3em 0.6em;
+  border: 0.06em solid #161512;
+  border-radius: 999px;
+  background: #ffd60a;
+  color: #161512;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: var(--d);
+  font-weight: 700;
+  animation: ov-pop 3.2s ease-out both;
+}
+.ov-pop b {
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-weight: 900;
+}
+@keyframes ov-strike {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@keyframes ov-out {
+  from { opacity: 1; transform: translateY(0); }
+  to { opacity: 0; transform: translateY(-55%); }
+}
+@keyframes ov-in {
+  from { opacity: 0; transform: translateY(65%); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes ov-pop {
+  0% { opacity: 0; transform: scale(0.4); }
+  10% { opacity: 1; transform: scale(1.12); }
+  16% { transform: scale(1); }
+  85% { opacity: 1; transform: translateY(0); }
+  100% { opacity: 0; transform: translateY(-0.4em); }
+}
+
+/* Transparent checkerboard behind overlay previews. */
+.checkerboard {
+  background-color: #ffffff;
+  background-image: linear-gradient(45deg, #d9d9d9 25%, transparent 25%),
+    linear-gradient(-45deg, #d9d9d9 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #d9d9d9 75%),
+    linear-gradient(-45deg, transparent 75%, #d9d9d9 75%);
+  background-size: 20px 20px;
+  background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+}
+
+/* ---------------------------------------------------------------------------
+   Till receipt for a replaced word (components/WordReceipt.tsx): paper strip
+   with torn zigzag edges, a soft shadow and a rubber stamp.
+   --------------------------------------------------------------------------- */
+.receipt-wrap {
+  filter: drop-shadow(0 1px 0 #e3dccb) drop-shadow(0 14px 22px rgba(22, 21, 18, 0.14));
+}
+.receipt {
+  --z: 8px; /* zigzag tooth height; teeth are 2 × this wide */
+  --paper: #fffef9;
+  background: var(--paper);
+  margin: var(--z) 0;
+  animation: receipt-print 0.7s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+}
+/* Torn edges: a strip of triangles above and below the paper. */
+.receipt::before,
+.receipt::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: var(--z);
+  background-repeat: repeat-x;
+  background-size: calc(2 * var(--z)) var(--z);
+}
+.receipt::before {
+  top: calc(-1 * var(--z));
+  background-image: linear-gradient(45deg, var(--paper) 50%, transparent 50%), linear-gradient(-45deg, var(--paper) 50%, transparent 50%);
+}
+.receipt::after {
+  bottom: calc(-1 * var(--z));
+  background-image: linear-gradient(135deg, var(--paper) 50%, transparent 50%), linear-gradient(-135deg, var(--paper) 50%, transparent 50%);
+}
+.receipt-stamp {
+  color: #161512;
+  border-color: #161512;
+  background: rgba(255, 214, 10, 0.85);
+  transform: rotate(-10deg);
+}
+/* Slides out of the till: revealed from the top down. */
+@keyframes receipt-print {
+  from {
+    clip-path: inset(-20px -20px 100% -20px);
+    transform: translateY(-10px);
+  }
+  to {
+    clip-path: inset(-20px -20px -20px -20px);
+    transform: translateY(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .receipt {
+    animation: none;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   The replaced word on the homepage: it shows plainly for a moment, a line
+   strikes through it from left to right, then it fades back.
+   --------------------------------------------------------------------------- */
+.strike-in {
+  text-decoration: none;
+  background-image: linear-gradient(#161512, #161512);
+  background-repeat: no-repeat;
+  background-position: 0 58%;
+  background-size: 0% 2px;
+  animation:
+    strike-draw 0.7s cubic-bezier(0.65, 0, 0.35, 1) 0.5s forwards,
+    strike-fade 0.9s ease 1.3s forwards;
+}
+@keyframes strike-draw {
+  to {
+    background-size: 100% 2px;
+  }
+}
+@keyframes strike-fade {
+  to {
+    opacity: 0.45;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .strike-in {
+    animation: none;
+    background-size: 100% 2px;
+    opacity: 0.45;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Hand-over of the top word (components/WordStage.tsx): the old word is
+   struck through and fades, then the new word rises in.
+   --------------------------------------------------------------------------- */
+.stage-hidden {
+  opacity: 0;
+}
+.stage-in {
+  animation: stage-in 0.7s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+}
+.stage-ghost {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+  white-space: nowrap;
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: #161512;
+}
+/* Letters leave one by one from the first, right after the strike. */
+.stage-letter {
+  display: inline-block;
+  animation: stage-letter-out var(--letter) ease-in calc(var(--strike) + var(--i) * var(--stagger)) forwards;
+}
+/* The yellow line runs through the word, then shrinks from the left as the letters go. */
+.stage-strike {
+  position: absolute;
+  left: -0.04em;
+  right: -0.04em;
+  top: 50%;
+  height: 0.11em;
+  border-radius: 0.06em;
+  background: #ffd60a;
+  box-shadow: 0 0 0 0.015em rgba(22, 21, 18, 0.35);
+  transform: scaleX(0);
+  transform-origin: left center;
+  animation:
+    stage-strike calc(var(--strike) - 50ms) cubic-bezier(0.65, 0, 0.35, 1) 0s forwards,
+    stage-eat var(--eat) linear var(--strike) forwards;
+}
+@keyframes stage-strike {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes stage-eat {
+  from {
+    transform: scaleX(1);
+    transform-origin: right center;
+  }
+  to {
+    transform: scaleX(0);
+    transform-origin: right center;
+  }
+}
+@keyframes stage-letter-out {
+  to {
+    opacity: 0;
+    transform: translateY(-0.12em) scale(0.92);
+    filter: blur(2px);
+  }
+}
+@keyframes stage-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stage-in,
+  .stage-letter,
+  .stage-strike {
+    animation-duration: 0.01s;
+    animation-delay: 0s;
+  }
+}
